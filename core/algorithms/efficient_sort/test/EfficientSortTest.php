@@ -197,7 +197,7 @@ final class EfficientSortTest extends TestCase
     }
 
     /** @param list<int> $arr */
-    private function assertSortedInPlace(string $name, array $arr, ?array $result, array $input, array $expected): void
+    private function assertSortedInPlace(string $name, array &$arr, ?array &$result, array $input, array $expected): void
     {
         $label = $name . ' ' . json_encode($input);
         self::assertSame($expected, $arr, "{$label} should sort the argument in place to " . json_encode($expected));
