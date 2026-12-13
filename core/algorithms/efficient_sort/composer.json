@@ -1,0 +1,25 @@
+{
+    "name": "yorche3/php-efficient-sort",
+    "description": "Módulo efficient_sort de la especificación 08_Efficient_Sort en PHP, con PHPUnit.",
+    "type": "library",
+    "license": "MIT",
+    "require-dev": {
+        "phpunit/phpunit": "^13.4"
+    },
+    "autoload": {
+        "classmap": [
+            "src/"
+        ]
+    },
+    "autoload-dev": {
+        "classmap": [
+            "test/"
+        ]
+    },
+    "scripts": {
+        "test": "phpunit"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
