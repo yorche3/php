@@ -2,29 +2,14 @@
 
 declare(strict_types=1);
 
-/**
- * Ordenamientos por comparación del módulo 08 (spec `08_Efficient_Sort.md`).
- *
- * Contrato: una entrada ausente (`null`) devuelve ausencia; una entrada vacía devuelve una
- * secuencia vacía presente. Sin excepciones para validar las entradas.
- *
- * Adaptación PHP: los arrays son **valores** con copia al escribir, así que la identidad solo es
- * observable devolviendo **por referencia**. `quickSort` y `heapSort` reciben y devuelven el array
- * por referencia (misma secuencia, ordenada in-place); `mergeSort` y `redBlackTreeSort` reciben la
- * entrada por valor y devuelven un array nuevo, de modo que la entrada queda intacta.
- *
- * Costes: quick es Hoare con pivote central, `O(n log n)` en promedio y `O(n^2)` en el peor caso,
- * con pila `O(log n)` porque solo recurre la partición menor; merge es `O(n log n)` en todos los
- * casos, estable y con buffer auxiliar `O(n)`; heap es `O(n log n)` con `O(1)` auxiliar sobre el
- * array mutable y construcción bottom-up `O(n)`; el árbol rojo-negro LLRB 2-3 construye en
- * `O(n log(d + 1))` y emite en `Θ(n)` repitiendo el contador de cada clave.
- *
- * La superficie de prueba (`heapBuild`, `siftDown`, `rbSnapshot`) no es API de dominio adicional:
- * existe para que `test/` verifique las invariantes del heap y del árbol.
- */
+// Ordenamientos por comparación del módulo 08. El contrato, la propiedad de la
+// salida y las cotas están en el README; aquí solo queda la adaptación de PHP:
+// los arrays son valores con copia al escribir, así que quick y heap reciben y
+// devuelven por referencia (misma secuencia) mientras merge y el árbol devuelven
+// un array nuevo.
+
 final class EfficientSort
 {
-    /** @param ?list<int> $arr @return ?list<int> */
     public static function &quickSort(?array &$arr): ?array
     {
         if ($arr === null) {
@@ -36,7 +21,7 @@ final class EfficientSort
         return $arr;
     }
 
-    /** Partición de Hoare. Devuelve una frontera $j con $low <= $j < $high. */
+    // Partición de Hoare. Devuelve una frontera $j con $low <= $j < $high.
     private static function partition(array &$arr, int $low, int $high): int
     {
         $pivot = $arr[$low + (($high - $low) >> 1)];
@@ -59,7 +44,7 @@ final class EfficientSort
         }
     }
 
-    /** Recurre solo la partición menor e itera la mayor: pila O(log n). */
+    // Recurre solo la partición menor e itera la mayor: pila O(log n).
     private static function quickSortRange(array &$arr, int $low, int $high): void
     {
         while ($low < $high) {
@@ -81,7 +66,6 @@ final class EfficientSort
         $arr[$j] = $temp;
     }
 
-    /** @param ?list<int> $arr @return ?list<int> */
     public static function mergeSort(?array $arr): ?array
     {
         if ($arr === null) {
@@ -90,12 +74,7 @@ final class EfficientSort
         return self::mergeSortCopy($arr);
     }
 
-    /**
-     * Reconstruye por niveles; la copia base cubre los tamaños cero y uno.
-     *
-     * @param list<int> $arr
-     * @return list<int>
-     */
+    // Reconstruye por niveles; la copia base cubre los tamaños cero y uno.
     private static function mergeSortCopy(array $arr): array
     {
         $n = count($arr);
@@ -109,13 +88,7 @@ final class EfficientSort
         );
     }
 
-    /**
-     * Fusiona dos secuencias ordenadas; la izquierda gana en igualdad.
-     *
-     * @param list<int> $left
-     * @param list<int> $right
-     * @return list<int>
-     */
+    // Fusiona dos secuencias ordenadas; la izquierda gana en igualdad.
     private static function merge(array $left, array $right): array
     {
         $result = [];
@@ -144,7 +117,6 @@ final class EfficientSort
         return $result;
     }
 
-    /** @param ?list<int> $arr @return ?list<int> */
     public static function &heapSort(?array &$arr): ?array
     {
         if ($arr === null) {
@@ -161,12 +133,7 @@ final class EfficientSort
         return $arr;
     }
 
-    /**
-     * Construcción bottom-up en O(n) sobre el array recibido.
-     *
-     * @param ?list<int> $arr
-     * @return ?list<int>
-     */
+    // Construcción bottom-up en O(n) sobre el array recibido.
     public static function heapBuild(?array &$arr): ?array
     {
         if ($arr === null) {
@@ -179,7 +146,7 @@ final class EfficientSort
         return $arr;
     }
 
-    /** Sift-down iterativo; requiere 0 <= $root < $n <= count($arr). */
+    // Sift-down iterativo; requiere 0 <= $root < $n <= count($arr).
     private static function siftDownImpl(array &$arr, int $n, int $root): void
     {
         $current = $root;
@@ -202,11 +169,7 @@ final class EfficientSort
         }
     }
 
-    /**
-     * @param ?list<int> $arr
-     * @return ?list<int>
-     * Requires 0 <= $root < $n <= count($arr).
-     */
+    // Requires 0 <= $root < $n <= count($arr).
     public static function siftDown(?array &$arr, int $n, int $root): ?array
     {
         if ($arr === null || $n <= 0 || $n > count($arr) || $root < 0 || $root >= $n) {
@@ -216,7 +179,6 @@ final class EfficientSort
         return $arr;
     }
 
-    /** @param ?list<int> $arr @return ?list<int> */
     public static function redBlackTreeSort(?array $arr): ?array
     {
         if ($arr === null) {
@@ -230,7 +192,7 @@ final class EfficientSort
     }
 }
 
-/** Nodo propio del módulo; `count` es la multiplicidad de la clave. */
+// Nodo propio del módulo; `count` es la multiplicidad de la clave.
 final class RedBlackNode
 {
     public int $key;
@@ -245,12 +207,9 @@ final class RedBlackNode
     }
 }
 
-/**
- * Árbol rojo-negro LLRB 2-3 del módulo.
- *
- * La raíz es opaca para la prueba, que la observa mediante `rbSnapshot()`; la inserción completa
- * repara el camino recorrido y pinta la raíz de negro.
- */
+// Árbol rojo-negro LLRB 2-3 del módulo. La raíz es opaca para la prueba, que la observa
+// mediante `rbSnapshot()`; la inserción completa repara el camino recorrido y pinta la
+// raíz de negro.
 final class RedBlackTree
 {
     private ?RedBlackNode $root = null;
@@ -268,7 +227,6 @@ final class RedBlackTree
         return $this;
     }
 
-    /** @return ?list<int> */
     public function rbToSequence(): ?array
     {
         $result = [];
@@ -276,24 +234,20 @@ final class RedBlackTree
         return $result;
     }
 
-    /**
-     * Returns null for a NIL node, otherwise a recursive snapshot with
-     * key, count, isRed, left and right entries.
-     *
-     * @return array<string, mixed>|null
-     */
+    // Returns null for a NIL node, otherwise a recursive snapshot with key, count,
+    // isRed, left and right entries.
     public function rbSnapshot(): ?array
     {
         return self::snapshot($this->root);
     }
 
-    /** `null` es la hoja conceptual negra: el resultado es falso y no se leen campos. */
+    // `null` es la hoja conceptual negra: el resultado es falso y no se leen campos.
     private static function isRed(?RedBlackNode $node): bool
     {
         return $node !== null && $node->isRed;
     }
 
-    /** Rotación izquierda; transfiere el color del enlace y devuelve la nueva raíz. */
+    // Rotación izquierda; transfiere el color del enlace y devuelve la nueva raíz.
     private static function rotateLeft(RedBlackNode $h): RedBlackNode
     {
         $x = $h->right;
@@ -304,7 +258,7 @@ final class RedBlackTree
         return $x;
     }
 
-    /** Rotación derecha; transfiere el color del enlace y devuelve la nueva raíz. */
+    // Rotación derecha; transfiere el color del enlace y devuelve la nueva raíz.
     private static function rotateRight(RedBlackNode $h): RedBlackNode
     {
         $x = $h->left;
@@ -315,7 +269,7 @@ final class RedBlackTree
         return $x;
     }
 
-    /** Cambia el color del nodo y de sus dos hijos rojos. */
+    // Cambia el color del nodo y de sus dos hijos rojos.
     private static function flipColors(RedBlackNode $h): void
     {
         $h->isRed = !$h->isRed;
@@ -323,9 +277,7 @@ final class RedBlackTree
         $h->right->isRed = !$h->right->isRed;
     }
 
-    /**
-     * Inserta reparando con las tres reglas en orden; puede devolver una raíz roja.
-     */
+    // Inserta reparando con las tres reglas en orden; puede devolver una raíz roja.
     private static function insert(?RedBlackNode $node, int $value): RedBlackNode
     {
         if ($node === null) {
@@ -352,7 +304,6 @@ final class RedBlackTree
         return $h;
     }
 
-    /** @param list<int> $result */
     private static function appendInOrder(?RedBlackNode $node, array &$result): void
     {
         if ($node === null) {
@@ -365,7 +316,6 @@ final class RedBlackTree
         self::appendInOrder($node->right, $result);
     }
 
-    /** @return array<string, mixed>|null */
     private static function snapshot(?RedBlackNode $node): ?array
     {
         if ($node === null) {
